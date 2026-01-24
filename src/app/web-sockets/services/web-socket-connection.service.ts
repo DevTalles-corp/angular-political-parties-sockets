@@ -1,4 +1,6 @@
 import { effect, Injectable, signal } from '@angular/core';
+import { ClientMessage, ServerMessage } from '../types';
+import { Subject } from 'rxjs';
 
 type ConnectionState = 'connecting' | 'connected' | 'disconnected';
 
@@ -8,6 +10,7 @@ type ConnectionState = 'connecting' | 'connected' | 'disconnected';
 export class WebSocketConnectionService {
   private socket: WebSocket | null = null;
   public connectionStatus = signal<ConnectionState>('connecting');
+  public onMessage = new Subject<ServerMessage>();
 
   constructor() {
     this.connectWebSocket();
@@ -53,8 +56,14 @@ export class WebSocketConnectionService {
 
     // ! On Message
     this.socket.addEventListener('message', (event) => {
-      console.log('Server: ', event);
-      console.log('Data: ', event.data);
+      const data: ServerMessage = JSON.parse(event.data);
+      this.onMessage.next(data);
     });
+  }
+
+  public sendMessage(message: ClientMessage) {
+    if (!this.socket) throw new Error('Socket not connected');
+
+    this.socket.send(JSON.stringify(message));
   }
 }
