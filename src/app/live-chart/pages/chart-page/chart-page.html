@@ -3,7 +3,11 @@
 </h1>
 
 <!-- Chart -->
+@if ( parties().length > 0 ) {
 <bar-chart [chartData]="chartData()" />
+} @else {
+<p>No hay partidos políticos</p>
+}
 
 <!-- CRUD para el control de los partidos -->
-<chart-form />
+<chart-form [parties]="parties()" />

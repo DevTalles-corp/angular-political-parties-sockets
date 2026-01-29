@@ -1,4 +1,4 @@
-import { Component, ElementRef, input, OnDestroy, OnInit, viewChild } from '@angular/core';
+import { Component, effect, ElementRef, input, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { Chart, ChartData } from 'chart.js';
 
 @Component({
@@ -11,6 +11,21 @@ export class BarChart implements OnInit, OnDestroy {
   private chartInstance: Chart | null = null;
   public chartData = input.required<ChartData<'bar'>>();
 
+  private updateChartData = effect(() => {
+    if (!this.chartInstance) return;
+    // console.log('updated data', this.chartData());
+    // this.chartInstance.data = this.chartData();
+
+    this.chartInstance.data.labels = this.chartData().labels;
+    this.chartInstance.data.datasets[0].data = this.chartData().datasets[0].data;
+    this.chartInstance.data.datasets[0].backgroundColor =
+      this.chartData().datasets[0].backgroundColor;
+
+    this.chartInstance.data.datasets[0].borderColor = this.chartData().datasets[0].borderColor;
+
+    this.chartInstance.update();
+  });
+
   ngOnInit(): void {
     const canvas = this.canvasRef()?.nativeElement;
     if (!canvas) throw new Error('CanvasELement not found');
@@ -19,6 +34,10 @@ export class BarChart implements OnInit, OnDestroy {
       type: 'bar',
       data: this.chartData(),
       options: {
+        // animation: {
+        //   duration: 0,
+        // },
+
         plugins: {
           legend: {
             display: false,
